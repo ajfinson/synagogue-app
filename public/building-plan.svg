@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <!-- PLACEHOLDER: replace with the render of the future building (a large JPG/WebP works best; update SITE.backgroundImage). -->
+  <defs>
+    <pattern id="g" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#7fa6d6" stroke-opacity="0.18" stroke-width="1"/>
+    </pattern>
+    <pattern id="G" width="200" height="200" patternUnits="userSpaceOnUse">
+      <path d="M200 0H0V200" fill="none" stroke="#7fa6d6" stroke-opacity="0.3" stroke-width="1.5"/>
+    </pattern>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1b3b66"/>
+      <stop offset="1" stop-color="#28507f"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#sky)"/>
+  <rect width="1600" height="1000" fill="url(#g)"/>
+  <rect width="1600" height="1000" fill="url(#G)"/>
+
+  <g fill="none" stroke="#e6eefa" stroke-opacity="0.85" stroke-width="3" stroke-linejoin="round">
+    <!-- ground -->
+    <path d="M120 820H1480"/>
+    <!-- main hall -->
+    <rect x="520" y="420" width="560" height="400"/>
+    <!-- dome -->
+    <path d="M600 420C600 250 1000 250 1000 420"/>
+    <path d="M700 420C700 320 900 320 900 420" stroke-opacity="0.5"/>
+    <path d="M800 288V230"/>
+    <!-- star on top -->
+    <g transform="translate(800 200)" stroke-width="3">
+      <polygon points="0,-26 22,13 -22,13"/>
+      <polygon points="0,26 22,-13 -22,-13"/>
+    </g>
+    <!-- wings -->
+    <rect x="260" y="560" width="260" height="260"/>
+    <rect x="1080" y="560" width="260" height="260"/>
+    <path d="M240 560H540M1060 560H1360"/>
+    <!-- arched windows main -->
+    <g stroke-opacity="0.75">
+      <path d="M600 620V520a30 30 0 0 1 60 0V620Z"/>
+      <path d="M700 620V520a30 30 0 0 1 60 0V620Z"/>
+      <path d="M840 620V520a30 30 0 0 1 60 0V620Z"/>
+      <path d="M940 620V520a30 30 0 0 1 60 0V620Z"/>
+    </g>
+    <!-- entrance -->
+    <path d="M740 820V700a60 60 0 0 1 120 0V820"/>
+    <path d="M800 640V820" stroke-opacity="0.5"/>
+    <!-- steps -->
+    <path d="M700 820v-12h200v12M712 808v-10h176v10" stroke-opacity="0.6"/>
+    <!-- wing windows -->
+    <g stroke-opacity="0.6">
+      <rect x="300" y="610" width="60" height="80"/><rect x="420" y="610" width="60" height="80"/>
+      <rect x="1120" y="610" width="60" height="80"/><rect x="1240" y="610" width="60" height="80"/>
+      <rect x="300" y="720" width="60" height="70"/><rect x="420" y="720" width="60" height="70"/>
+      <rect x="1120" y="720" width="60" height="70"/><rect x="1240" y="720" width="60" height="70"/>
+    </g>
+  </g>
+
+  <!-- dimension lines -->
+  <g stroke="#d9ad55" stroke-opacity="0.8" stroke-width="2" fill="#d9ad55" fill-opacity="0.8" font-family="Arial, sans-serif" font-size="22">
+    <path d="M260 870H1340M260 860v20M1340 860v20"/>
+    <text x="800" y="905" text-anchor="middle" stroke="none">42.00 m</text>
+    <path d="M1420 420V820M1410 420h20M1410 820h20"/>
+    <text x="1440" y="626" stroke="none">14.50 m</text>
+  </g>
+  <text x="140" y="960" font-family="Arial, sans-serif" font-size="20" letter-spacing="4" fill="#e6eefa" fill-opacity="0.6">FUTURE BUILDING — PLACEHOLDER IMAGE</text>
+</svg>

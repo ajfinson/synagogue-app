@@ -1,36 +1,78 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Synagogue App
 
-## Getting Started
+An installable web app (PWA) with the synagogue's events calendar, in Hebrew and English.
 
-First, run the development server:
+- **Public, no login:** upcoming list + month view, Hebrew dates, and "Add to Google Calendar" for one date or a whole recurring series. Also offers an `.ics` download and a subscription feed at `/calendar.ics`.
+- **Admins:** sign in with a code sent by email at `/he/admin` or `/en/admin`. From there they can create, edit, duplicate and delete events (including recurring ones and skipped dates) and manage the list of admin emails.
+- **Stack:** Next.js 16 (App Router, Cache Components) + Supabase, deployed on Vercel.
+
+Without Supabase settings the app runs in **demo mode** with sample events.
+
+## Run locally
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000 (redirects to /he or /en)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Local Supabase (Docker, no account needed)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npx supabase start -x edge-runtime,logflare,vector,imgproxy,realtime,storage-api,supavisor
+npx supabase status        # prints the API URL and publishable key for .env.local
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The schema and a test admin (`admin@shul.test`, see `supabase/seed.sql`) are loaded automatically. Sign-in codes don't go out as real email; they show up in the local mail viewer at http://127.0.0.1:54324. To wipe and reload the local database, run `npx supabase db reset`.
 
-## Learn More
+## Connect Supabase (one time)
 
-To learn more about Next.js, take a look at the following resources:
+1. Create a free project at supabase.com.
+2. **SQL Editor:** paste and run `supabase/migrations/20261201000000_init.sql`. Then add the first admin:
+   ```sql
+   insert into public.admins (email) values ('first.admin@example.com');
+   ```
+3. **Authentication → Email Templates:** for both **Magic Link** and **Confirm signup**, set the subject to `Your sign-in code` and paste in the body of `supabase/templates/sign-in-code.html`. It contains `{{ .Token }}`, the 6-digit code. The app signs in with this code, not the link, so it also works inside the installed app.
+4. **Project Settings → API:** copy the URL and the publishable (anon) key into `.env.local` (see `.env.example`).
+5. Restart `npm run dev`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The built-in Supabase email sender is limited to a few emails per hour. That's fine for a handful of admins. If you need more, add SMTP (for example Resend) under Authentication → SMTP.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Deploy (free)
 
-## Deploy on Vercel
+1. Push the repo to GitHub and import it in Vercel.
+2. Add the same env vars in Vercel → Settings → Environment Variables.
+3. The app is live at `https://<project>.vercel.app`. Later, add the synagogue's domain under Vercel → Domains.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Branding
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The current logo and background are **placeholders**.
+
+- **Logo:** replace `public/logo.svg` (or point `SITE.logo` in `src/lib/config.ts` at a PNG). Then regenerate the app icons:
+  ```bash
+  node scripts/generate-icons.mjs public/logo.svg
+  ```
+- **Background:** put the building render in `public/` (a large JPG or WebP) and set `SITE.backgroundImage`.
+- **Names, tagline, time zone, theme color:** all in `src/lib/config.ts`.
+
+## How things work
+
+| Piece | Where |
+| --- | --- |
+| Locale routing (`/he`, `/en`), session refresh | `src/proxy.ts` |
+| Public events (cached, refreshed on admin save) | `src/lib/data.ts` |
+| Recurrence expansion (DST-safe, local time) | `src/lib/events.ts`, `src/lib/time.ts` |
+| Google links + iCalendar | `src/lib/calendar-links.ts` |
+| Admin pages + server actions | `src/app/[lang]/admin/` |
+| Database + security (RLS) | `supabase/migrations/20261201000000_init.sql` |
+| Offline / install | `public/sw.js`, `src/app/manifest.ts` |
+
+## Later: push notifications (V2)
+
+The service worker is already registered, so push can be added on top of it:
+
+- VAPID keys
+- a `push_subscriptions` table
+- a "Notify subscribers" button on events
+- `push` / `notificationclick` handlers in `public/sw.js`
+
+On iPhone, push only works once the app is added to the Home Screen.

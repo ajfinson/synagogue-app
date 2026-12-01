@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- PLACEHOLDER LOGO: replace this file with the synagogue's real logo (keep the name logo.svg, or update SITE.logo). -->
+  <circle cx="256" cy="256" r="256" fill="#1e3a5f"/>
+  <circle cx="256" cy="256" r="232" fill="none" stroke="#d9ad55" stroke-width="8"/>
+  <g fill="none" stroke="#d9ad55" stroke-width="22" stroke-linejoin="round" transform="translate(256 236)">
+    <polygon points="0,-120 104,60 -104,60"/>
+    <polygon points="0,120 104,-60 -104,-60"/>
+  </g>
+  <text x="256" y="430" text-anchor="middle" font-family="Arial, sans-serif" font-size="44" font-weight="700" letter-spacing="8" fill="#ffffff">LOGO</text>
+</svg>
