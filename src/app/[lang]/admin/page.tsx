@@ -15,14 +15,14 @@ import { addAdmin, deleteEvent, removeAdmin, signOut } from "./actions";
 
 export const metadata = { title: "Admin", robots: { index: false } };
 
-export default async function AdminPage() {
+export default async function AdminPage({ searchParams }: PageProps<"/[lang]/admin">) {
   const locale = (await lang()) as Locale;
   return (
     <>
       <Header locale={locale} path="/admin" />
       <main className="mx-auto w-full max-w-3xl space-y-4 px-4 pb-10">
         <Suspense fallback={<div className="card h-64 animate-pulse" />}>
-          <AdminContent locale={locale} />
+          <AdminContent locale={locale} searchParams={searchParams} />
         </Suspense>
       </main>
     </>
@@ -36,7 +36,13 @@ function splitPast(rows: EventRow[]) {
   return { current: rows.filter((ev) => !isPast(ev)).reverse(), past: rows.filter(isPast) };
 }
 
-async function AdminContent({ locale }: { locale: Locale }) {
+async function AdminContent({
+  locale,
+  searchParams,
+}: {
+  locale: Locale;
+  searchParams: PageProps<"/[lang]/admin">["searchParams"];
+}) {
   const d = getDictionary(locale);
   const a = d.admin;
 
@@ -45,7 +51,7 @@ async function AdminContent({ locale }: { locale: Locale }) {
   }
 
   const { supabase, email, isAdmin } = await getAdminSession();
-  if (!email) return <LoginForm locale={locale} />;
+  if (!email) return <LoginForm locale={locale} error={(await searchParams).error === "signin"} />;
 
   const signOutForm = (
     <form action={signOut}>
@@ -183,7 +189,7 @@ async function AdminContent({ locale }: { locale: Locale }) {
         </ul>
         <form action={addAdmin} className="mt-3 flex gap-2">
           <input type="hidden" name="lang" value={locale} />
-          <input name="email" type="email" required placeholder="name@example.com" className="field" dir="ltr" />
+          <input name="email" type="email" required placeholder="name@gmail.com" className="field" dir="ltr" />
           <button className="btn-primary shrink-0">{a.addAdmin}</button>
         </form>
       </section>

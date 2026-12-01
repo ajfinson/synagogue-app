@@ -1,6 +1,7 @@
 "use server";
 
 import { updateTag } from "next/cache";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/admin";
 import { CATEGORIES, isLocale, type Locale } from "@/lib/config";
@@ -26,37 +27,26 @@ function localeOf(fd: FormData): Locale {
 }
 
 // ---------------------------------------------------------------------------
-// Sign-in with an emailed one-time code (works inside the installed PWA).
+// Sign in with Google. Whether the account may manage the calendar is decided
+// afterwards by the admins table (see getAdminSession / RLS).
 // ---------------------------------------------------------------------------
-export type LoginState = { step: "email" | "code"; email?: string; message?: string; error?: string };
-
-export async function loginAction(prev: LoginState, fd: FormData): Promise<LoginState> {
-  const d = getDictionary(localeOf(fd));
+export async function signInWithGoogle(fd: FormData) {
+  const locale = localeOf(fd);
+  const h = await headers();
+  const origin = h.get("origin") ?? `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host")}`;
   const supabase = await createSessionClient();
-  const email = str(fd, "email").toLowerCase();
-
-  if (str(fd, "intent") === "send") {
-    if (!EMAIL_RE.test(email)) return { step: "email", error: d.admin.errorGeneric };
-    const { data: allowed } = await supabase.rpc("is_admin_email", { p_email: email });
-    if (allowed) {
-      const { error } = await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
-      if (error) {
-        console.error("signInWithOtp", error.message);
-        return { step: "email", email, error: d.admin.errorGeneric };
-      }
-    }
-    // Same response either way so the form doesn't reveal who is an admin.
-    return { step: "code", email, message: d.admin.codeSent };
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: {
+      redirectTo: `${origin}/auth/callback?next=${encodeURIComponent(`/${locale}/admin`)}`,
+      queryParams: { prompt: "select_account" },
+    },
+  });
+  if (error || !data.url) {
+    console.error("signInWithOAuth", error?.message);
+    redirect(`/${locale}/admin?error=signin`);
   }
-
-  if (str(fd, "intent") === "verify") {
-    const token = str(fd, "code").replace(/\s/g, "");
-    const { error } = await supabase.auth.verifyOtp({ email, token, type: "email" });
-    if (error) return { step: "code", email, error: d.admin.badCode };
-    redirect(`/${localeOf(fd)}/admin`);
-  }
-
-  return prev;
+  redirect(data.url);
 }
 
 export async function signOut(fd: FormData) {

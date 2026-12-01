@@ -29,7 +29,7 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  if (/^\/(he|en)\/admin/.test(url.pathname) || url.pathname.endsWith(".ics")) return;
+  if (/^\/((he|en)\/admin|auth\/)/.test(url.pathname) || url.pathname.endsWith(".ics")) return;
 
   const isStatic =
     url.pathname.startsWith("/_next/static/") ||

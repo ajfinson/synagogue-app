@@ -3,7 +3,7 @@
 An installable web app (PWA) with the synagogue's events calendar, in Hebrew and English.
 
 - **Public, no login:** upcoming list + month view, Hebrew dates, and "Add to Google Calendar" for one date or a whole recurring series. Also offers an `.ics` download and a subscription feed at `/calendar.ics`.
-- **Admins:** sign in with a code sent by email at `/he/admin` or `/en/admin`. From there they can create, edit, duplicate and delete events (including recurring ones and skipped dates) and manage the list of admin emails.
+- **Admins:** click "Sign in with Google" at `/he/admin` or `/en/admin`. Anyone whose Google (Gmail) address is on the admins list gets in. From there they can create, edit, duplicate and delete events (including recurring ones and skipped dates) and add or remove admin Gmail addresses. No passwords, codes or emails to set up.
 - **Stack:** Next.js 16 (App Router, Cache Components) + Supabase, deployed on Vercel.
 
 Without Supabase settings the app runs in **demo mode** with sample events.
@@ -22,24 +22,33 @@ npx supabase start -x edge-runtime,logflare,vector,imgproxy,realtime,storage-api
 npx supabase status        # prints the API URL and publishable key for .env.local
 ```
 
-The schema and a test admin (`admin@shul.test`, see `supabase/seed.sql`) are loaded automatically. Sign-in codes don't go out as real email; they show up in the local mail viewer at http://127.0.0.1:54324. To wipe and reload the local database, run `npx supabase db reset`.
+The schema and a test admin row (`admin@shul.test`, see `supabase/seed.sql`) are loaded automatically. Google sign-in is off locally unless you add your own Google OAuth keys (see `supabase/config.jsonc`). To wipe and reload the local database, run `npx supabase db reset`.
 
-## Connect Supabase (one time)
+## Connect Supabase and Google sign-in (one time, free)
 
-1. Create a free project at supabase.com.
-2. **SQL Editor:** paste and run `supabase/migrations/20261201000000_init.sql`. Then add the first admin:
+1. **Supabase:** create a free project at supabase.com.
+2. **SQL Editor:** paste and run `supabase/migrations/20261201000000_init.sql`. Then add the first admin's Gmail:
    ```sql
-   insert into public.admins (email) values ('first.admin@example.com');
+   insert into public.admins (email) values ('first.admin@gmail.com');
    ```
-3. **Authentication → Email Templates:** for both **Magic Link** and **Confirm signup**, set the subject to `Your sign-in code` and paste in the body of `supabase/templates/sign-in-code.html`. It contains `{{ .Token }}`, the 6-digit code. The app signs in with this code, not the link, so it also works inside the installed app.
-4. **Project Settings → API:** copy the URL and the publishable (anon) key into `.env.local` (see `.env.example`).
-5. Restart `npm run dev`.
+3. **Google Cloud Console** (console.cloud.google.com, any Google account):
+   1. Create a project, then go to **APIs & Services → OAuth consent screen**. Choose External, enter the app name and your email, and publish it.
+   2. Go to **Credentials → Create credentials → OAuth client ID → Web application**.
+   3. Under **Authorized redirect URIs**, add `https://<your-project>.supabase.co/auth/v1/callback`. Supabase shows this exact URL on its Google provider page.
+   4. Copy the **Client ID** and **Client secret**.
+4. **Supabase → Authentication → Sign In / Providers:**
+   - **Google:** turn on and paste the Client ID and secret.
+   - **Email:** turn **off**. Admins only use Google.
+5. **Supabase → Authentication → URL Configuration:**
+   - **Site URL:** your app's URL, e.g. `https://synagogue-app.vercel.app`.
+   - **Redirect URLs:** add `https://synagogue-app.vercel.app/auth/callback` and `http://localhost:3000/auth/callback`.
+6. **Project Settings → API:** copy the URL and the publishable key into `.env.local` (see `.env.example`), and into Vercel's environment variables.
 
-The built-in Supabase email sender is limited to a few emails per hour. That's fine for a handful of admins. If you need more, add SMTP (for example Resend) under Authentication → SMTP.
+From then on, admins add each other from the dashboard. Only accounts that sign in through Google count as admins; this is enforced in the database too.
 
 ## Deploy (free)
 
-1. Push the repo to GitHub and import it in Vercel.
+1. Import the GitHub repo (`ajfinson/synagogue-app`) in Vercel.
 2. Add the same env vars in Vercel → Settings → Environment Variables.
 3. The app is live at `https://<project>.vercel.app`. Later, add the synagogue's domain under Vercel → Domains.
 

@@ -4,7 +4,8 @@
 create extension if not exists pgcrypto;
 
 -- ---------------------------------------------------------------------------
--- Admins: anyone whose email is in this table can sign in and manage events.
+-- Admins: anyone who signs in with a Google account whose email is in this
+-- table can manage events and add/remove other admins.
 -- ---------------------------------------------------------------------------
 create table if not exists public.admins (
   email      text primary key check (email = lower(email) and position('@' in email) > 1),
@@ -56,22 +57,16 @@ create or replace function public.is_admin()
 returns boolean
 language sql stable security definer set search_path = ''
 as $$
-  select exists (
-    select 1 from public.admins
-    where email = lower(coalesce(auth.jwt() ->> 'email', ''))
-  );
-$$;
-
--- Used by the sign-in form so codes are only emailed to admins.
-create or replace function public.is_admin_email(p_email text)
-returns boolean
-language sql stable security definer set search_path = ''
-as $$
-  select exists (select 1 from public.admins where email = lower(trim(p_email)));
+  -- Only Google sign-ins count, so an email/password account with the same
+  -- address can never act as an admin.
+  select coalesce(auth.jwt() -> 'app_metadata' -> 'providers', '[]'::jsonb) ? 'google'
+     and exists (
+       select 1 from public.admins
+       where email = lower(coalesce(auth.jwt() ->> 'email', ''))
+     );
 $$;
 
 grant execute on function public.is_admin() to anon, authenticated;
-grant execute on function public.is_admin_email(text) to anon, authenticated;
 
 -- ---------------------------------------------------------------------------
 -- Row Level Security
@@ -110,6 +105,7 @@ create policy "admins: admins remove others" on public.admins
   using (public.is_admin() and email <> lower(auth.jwt() ->> 'email'));
 
 -- ---------------------------------------------------------------------------
--- First admin: replace with a real email, then run once.
+-- First admin: replace with a real Gmail / Google account address, then run once.
+-- After that, admins add each other from the dashboard.
 -- ---------------------------------------------------------------------------
--- insert into public.admins (email) values ('rabbi@example.com');
+-- insert into public.admins (email) values ('rabbi@gmail.com');

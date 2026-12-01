@@ -186,11 +186,11 @@
     "enabled": true,
     // The base URL of your website. Used as an allow-list for redirects and for constructing URLs used
     // in emails.
-    "site_url": "http://127.0.0.1:3000",
+    "site_url": "http://localhost:3000",
     // The public URL that Auth serves on. Defaults to the API external URL with `/auth/v1` appended.
     // "external_url": "",
     // A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
-    "additional_redirect_urls": ["https://127.0.0.1:3000"],
+    "additional_redirect_urls": ["http://localhost:3000/auth/callback", "http://localhost:3101/auth/callback"],
     // How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
     "jwt_expiry": 3600,
     // JWT issuer URL. If not set, defaults to auth.external_url.
@@ -282,18 +282,6 @@
       //   "sender_name": "Admin"
       // },
 
-      // Admins sign in with a code (works inside the installed PWA). Same templates must be
-      // pasted into the cloud dashboard: Authentication → Email Templates.
-      "template": {
-        "magic_link": {
-          "subject": "Your sign-in code",
-          "content_path": "./supabase/templates/sign-in-code.html"
-        },
-        "confirmation": {
-          "subject": "Your sign-in code",
-          "content_path": "./supabase/templates/sign-in-code.html"
-        }
-      },
 
       // Uncomment to customize notification email template
       // "notification": {
@@ -384,6 +372,14 @@
     // `discord`, `facebook`, `github`, `gitlab`, `google`, `keycloak`, `linkedin_oidc`, `notion`, `twitch`,
     // `twitter`, `x`, `slack_oidc`, `spotify`, `workos`, `zoom`.
     "external": {
+      // Admin sign-in. To try real Google sign-in locally, create a Google OAuth client with redirect
+      // URI http://127.0.0.1:54321/auth/v1/callback, set these two env vars, and set enabled: true.
+      "google": {
+        "enabled": false,
+        "client_id": "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID)",
+        "secret": "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET)",
+        "skip_nonce_check": false
+      },
       "apple": {
         "enabled": false,
         "client_id": "",

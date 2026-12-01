@@ -51,5 +51,5 @@ export async function proxy(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/|calendar\\.ics|sw\\.js|manifest\\.webmanifest|icons/|.*\\.[a-zA-Z0-9]+$).*)"],
+  matcher: ["/((?!_next/|auth/|calendar\\.ics|sw\\.js|manifest\\.webmanifest|icons/|.*\\.[a-zA-Z0-9]+$).*)"],
 };
