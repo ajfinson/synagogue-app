@@ -25,6 +25,20 @@ export function Header({ locale, path = "", children }: { locale: Locale; path?:
       </Link>
       <div className="ms-auto flex shrink-0 items-center gap-2">
         {children}
+        {!path.startsWith("/admin") && (
+          <Link
+            href={`/${locale}/admin`}
+            aria-label={d.admin.title}
+            title={d.admin.title}
+            className="flex items-center gap-1.5 rounded-full border border-white/40 bg-white/15 px-3 py-1.5 text-sm font-medium backdrop-blur hover:bg-white/25"
+          >
+            <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+              <rect x="5" y="11" width="14" height="10" rx="2" />
+              <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+            </svg>
+            <span className="max-sm:sr-only">{d.admin.title}</span>
+          </Link>
+        )}
         <Link
           href={`/${other}${path}`}
           hrefLang={other}

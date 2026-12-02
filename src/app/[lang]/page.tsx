@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { lang } from "next/root-params";
 import { CalendarView } from "@/components/calendar-view";
 import { Header } from "@/components/header";
@@ -26,6 +27,15 @@ export default async function HomePage() {
         <InstallPrompt locale={locale} />
         <CalendarView events={events} locale={locale} tz={SITE.timeZone} />
         <SubscribeCard locale={locale} />
+        <footer className="flex justify-center gap-4 pt-2 text-xs text-muted">
+          <Link href={`/${locale}/admin`} className="hover:underline">
+            {d.admin.signInTitle}
+          </Link>
+          <span aria-hidden>·</span>
+          <Link href={`/${locale}/privacy`} className="hover:underline">
+            {locale === "he" ? "מדיניות פרטיות" : "Privacy policy"}
+          </Link>
+        </footer>
       </main>
     </>
   );

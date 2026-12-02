@@ -9,6 +9,8 @@ export const SITE = {
   // IANA time zone the synagogue is in. All event times are shown in this zone.
   timeZone: process.env.NEXT_PUBLIC_SYNAGOGUE_TZ || "Asia/Jerusalem",
   defaultLocation: "",
+  // Shown on the privacy page. Replace with the synagogue's contact address.
+  contactEmail: "office@example.org",
   themeColor: "#1e3a5f",
   // Replace these files in /public with the real logo and building render.
   logo: "/logo.svg",
