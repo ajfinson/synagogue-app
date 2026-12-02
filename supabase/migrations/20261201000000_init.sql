@@ -74,6 +74,13 @@ grant execute on function public.is_admin() to anon, authenticated;
 alter table public.events enable row level security;
 alter table public.admins enable row level security;
 
+-- Newer Supabase projects don't grant table access to the API roles by default.
+-- These grants only open the door; the RLS policies below decide who gets in.
+grant usage on schema public to anon, authenticated;
+grant select on public.events to anon, authenticated;
+grant insert, update, delete on public.events to authenticated;
+grant select, insert, delete on public.admins to authenticated;
+
 drop policy if exists "events: public reads published" on public.events;
 create policy "events: public reads published" on public.events
   for select using (published or public.is_admin());
