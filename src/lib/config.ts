@@ -15,6 +15,19 @@ export const SITE = {
   // Replace these files in /public with the real logo and building render.
   logo: "/logo.svg",
   backgroundImage: "/building-plan.svg",
+  // Shabbat / holiday times (calculated automatically, no API).
+  zmanim: {
+    // Where sunset/nightfall are calculated (Kiryat Gat).
+    latitude: 31.61,
+    longitude: 34.7642,
+    cityLabel: { he: "קריית גת", en: "Kiryat Gat" },
+    // Minutes before sunset for candle lighting (Jerusalem custom 40, most of Israel 20).
+    candleLightingMins: 20,
+    // Havdalah: 0 = nightfall (stars, 8.5°). Or a fixed number of minutes after sunset, e.g. 72.
+    havdalahMins: 0,
+    // true = Israel holiday schedule (one day Yom Tov, Israeli parasha).
+    israel: true,
+  },
 } as const;
 
 export const LOCALES = ["he", "en"] as const;

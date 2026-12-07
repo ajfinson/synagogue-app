@@ -32,6 +32,45 @@ export async function getPublishedEvents(): Promise<{ events: EventRow[]; demo: 
 
 export const EVENT_COLUMNS = COLUMNS;
 
+// ---------------------------------------------------------------------------
+// Announcements
+// ---------------------------------------------------------------------------
+export const ANNOUNCEMENTS_TAG = "announcements";
+export const ANNOUNCEMENT_COLUMNS = "id,title,body,pinned,expires_on,published,created_at";
+
+export type Announcement = {
+  id: string;
+  title: string;
+  body: string | null;
+  pinned: boolean;
+  expires_on: string | null; // local YYYY-MM-DD, last day shown
+  published: boolean;
+  created_at: string;
+};
+
+/** Published, not-yet-expired announcements: pinned first, then newest. */
+export async function getAnnouncements(): Promise<Announcement[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(ANNOUNCEMENTS_TAG);
+
+  if (!supabaseConfigured) return [];
+  const today = dateKey(new Date(), SITE.timeZone);
+  const { data, error } = await createPublicClient()
+    .from("announcements")
+    .select(ANNOUNCEMENT_COLUMNS)
+    .eq("published", true)
+    .or(`expires_on.is.null,expires_on.gte.${today}`)
+    .order("pinned", { ascending: false })
+    .order("created_at", { ascending: false })
+    .limit(10);
+  if (error) {
+    console.error("Failed to load announcements", error.message);
+    return [];
+  }
+  return (data ?? []) as Announcement[];
+}
+
 /** Sample events so the UI can be previewed before Supabase is connected. */
 function demoEvents(): EventRow[] {
   const tz = SITE.timeZone;

@@ -5,7 +5,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/admin";
 import { CATEGORIES, isLocale, type Locale } from "@/lib/config";
-import { EVENTS_TAG } from "@/lib/data";
+import { ANNOUNCEMENTS_TAG, EVENTS_TAG } from "@/lib/data";
 import { WEEKDAY_CODES, buildRule, type ParsedRule } from "@/lib/events";
 import { getDictionary } from "@/lib/i18n";
 import { createSessionClient } from "@/lib/supabase/server";
@@ -141,6 +141,47 @@ export async function deleteEvent(fd: FormData) {
     if (error) console.error("deleteEvent", error.message);
   }
   updateTag(EVENTS_TAG);
+  redirect(`/${localeOf(fd)}/admin`);
+}
+
+// ---------------------------------------------------------------------------
+// Announcements
+// ---------------------------------------------------------------------------
+export async function saveAnnouncement(fd: FormData) {
+  const locale = localeOf(fd);
+  const { supabase } = await requireAdmin();
+  const id = str(fd, "id");
+  const title = str(fd, "title");
+  const expires = str(fd, "expires_on");
+  const back = id ? `/${locale}/admin/announcements/${id}` : `/${locale}/admin/announcements/new`;
+  if (!title) redirect(`${back}?error=1`);
+
+  const row = {
+    title,
+    body: str(fd, "body") || null,
+    pinned: fd.get("pinned") === "on",
+    expires_on: DATE_RE.test(expires) ? expires : null,
+    published: fd.get("published") === "on",
+  };
+  const { error } = id
+    ? await supabase.from("announcements").update(row).eq("id", id)
+    : await supabase.from("announcements").insert(row);
+  if (error) {
+    console.error("saveAnnouncement", error.message);
+    redirect(`${back}?error=1`);
+  }
+  updateTag(ANNOUNCEMENTS_TAG);
+  redirect(`/${locale}/admin`);
+}
+
+export async function deleteAnnouncement(fd: FormData) {
+  const { supabase } = await requireAdmin();
+  const id = str(fd, "id");
+  if (id) {
+    const { error } = await supabase.from("announcements").delete().eq("id", id);
+    if (error) console.error("deleteAnnouncement", error.message);
+  }
+  updateTag(ANNOUNCEMENTS_TAG);
   redirect(`/${localeOf(fd)}/admin`);
 }
 

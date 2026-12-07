@@ -6,12 +6,12 @@ import { LoginForm } from "@/components/admin/login-form";
 import { Header } from "@/components/header";
 import { getAdminSession } from "@/lib/admin";
 import { CATEGORY_STYLE, SITE, categoryOf, type Locale } from "@/lib/config";
-import { EVENT_COLUMNS } from "@/lib/data";
+import { ANNOUNCEMENT_COLUMNS, EVENT_COLUMNS, type Announcement } from "@/lib/data";
 import { describeRule, type EventRow } from "@/lib/events";
 import { getDictionary, intlLocale } from "@/lib/i18n";
 import { supabaseConfigured } from "@/lib/supabase/env";
-import { toWall } from "@/lib/time";
-import { addAdmin, deleteEvent, removeAdmin, signOut } from "./actions";
+import { dateKey, toWall } from "@/lib/time";
+import { addAdmin, deleteAnnouncement, deleteEvent, removeAdmin, signOut } from "./actions";
 
 export const metadata = { title: "Admin", robots: { index: false } };
 
@@ -72,10 +72,16 @@ async function AdminContent({
     );
   }
 
-  const [{ data: events }, { data: admins }] = await Promise.all([
+  const [{ data: events }, { data: admins }, { data: announcements }] = await Promise.all([
     supabase.from("events").select(EVENT_COLUMNS).order("starts_at", { ascending: false }),
     supabase.from("admins").select("email").order("email"),
+    supabase
+      .from("announcements")
+      .select(ANNOUNCEMENT_COLUMNS)
+      .order("pinned", { ascending: false })
+      .order("created_at", { ascending: false }),
   ]);
+  const today = dateKey(new Date(), SITE.timeZone);
 
   const tz = SITE.timeZone;
   const fmt = new Intl.DateTimeFormat(intlLocale(locale), {
@@ -143,6 +149,62 @@ async function AdminContent({
           {signOutForm}
         </div>
       </div>
+
+      <section className="card overflow-hidden">
+        <div className="flex items-center justify-between gap-3 border-b border-border p-4">
+          <div>
+            <h2 className="text-lg font-bold">{a.announcements}</h2>
+            <p className="text-sm text-muted">{a.announcementsHint}</p>
+          </div>
+          <Link href={`/${locale}/admin/announcements/new`} className="btn-primary shrink-0">
+            + {a.newAnnouncement}
+          </Link>
+        </div>
+        {announcements?.length ? (
+          <ul className="divide-y divide-border">
+            {(announcements as Announcement[]).map((n) => {
+              const expired = !!n.expires_on && n.expires_on < today;
+              return (
+                <li key={n.id} className={`flex flex-wrap items-center gap-3 px-4 py-3 ${expired ? "opacity-60" : ""}`}>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-medium">
+                      {n.pinned && <span aria-label={d.pinned}>📌 </span>}
+                      {n.title}
+                      {!n.published && (
+                        <span className="ms-2 rounded bg-surface-2 px-1.5 py-0.5 text-xs text-muted">{a.hidden}</span>
+                      )}
+                      {expired && (
+                        <span className="ms-2 rounded bg-surface-2 px-1.5 py-0.5 text-xs text-muted">{a.expired}</span>
+                      )}
+                    </p>
+                    {n.body && <p className="truncate text-xs text-muted">{n.body}</p>}
+                  </div>
+                  <div className="flex items-center gap-1 text-sm">
+                    <Link
+                      href={`/${locale}/admin/announcements/${n.id}`}
+                      className="rounded-lg px-2 py-1 text-accent hover:bg-accent-soft"
+                    >
+                      {a.edit}
+                    </Link>
+                    <form action={deleteAnnouncement}>
+                      <input type="hidden" name="lang" value={locale} />
+                      <input type="hidden" name="id" value={n.id} />
+                      <ConfirmButton
+                        message={a.confirmDeleteAnnouncement}
+                        className="rounded-lg px-2 py-1 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950"
+                      >
+                        {a.delete}
+                      </ConfirmButton>
+                    </form>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <p className="p-6 text-center text-muted">{a.noAnnouncementsYet}</p>
+        )}
+      </section>
 
       <section className="card overflow-hidden">
         <div className="flex items-center justify-between border-b border-border p-4">
