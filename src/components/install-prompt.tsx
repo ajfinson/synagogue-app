@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import type { Locale } from "@/lib/config";
 import { getDictionary } from "@/lib/i18n";
+import { InstallIcon } from "./icons";
 
 type BeforeInstallPromptEvent = Event & { prompt: () => Promise<void> };
 
@@ -62,9 +63,7 @@ export function InstallPrompt({ locale }: { locale: Locale }) {
 
   return (
     <div className="card flex items-center gap-3 p-3 text-sm">
-      <span className="text-2xl" aria-hidden>
-        📲
-      </span>
+      <InstallIcon className="size-6 shrink-0 text-accent" />
       <p className="flex-1">{ios ? d.installIos : d.install}</p>
       {!ios && deferred && (
         <button

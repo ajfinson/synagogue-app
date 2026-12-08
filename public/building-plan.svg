@@ -59,8 +59,6 @@
   <g stroke="#d9ad55" stroke-opacity="0.8" stroke-width="2" fill="#d9ad55" fill-opacity="0.8" font-family="Arial, sans-serif" font-size="22">
     <path d="M260 870H1340M260 860v20M1340 860v20"/>
     <text x="800" y="905" text-anchor="middle" stroke="none">42.00 m</text>
-    <path d="M1420 420V820M1410 420h20M1410 820h20"/>
-    <text x="1440" y="626" stroke="none">14.50 m</text>
   </g>
   <text x="140" y="960" font-family="Arial, sans-serif" font-size="20" letter-spacing="4" fill="#e6eefa" fill-opacity="0.6">FUTURE BUILDING — PLACEHOLDER IMAGE</text>
 </svg>

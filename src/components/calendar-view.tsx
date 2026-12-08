@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { CATEGORY_STYLE, categoryOf, type Locale } from "@/lib/config";
+import { CATEGORIES, CATEGORY_STYLE, categoryOf, type Locale } from "@/lib/config";
 import { expandEvents, occurrenceDays, type EventRow, type Occurrence } from "@/lib/events";
 import { getDictionary } from "@/lib/i18n";
 import { addDays, dateKey, fromWall, parseWall, wallDateKey } from "@/lib/time";
@@ -193,6 +193,12 @@ function MonthGrid({ events, tz, now, locale, f, onSelect }: ViewProps) {
   const pickedList = byDay.get(picked) ?? [];
   const rtl = locale === "he";
 
+  // Only the categories actually shown this month, in the canonical order,
+  // so the dot colours in the grid have a key.
+  const shown = new Set<string>();
+  for (const list of byDay.values()) for (const o of list) shown.add(categoryOf(o.event.category));
+  const legend = CATEGORIES.filter((c) => shown.has(c));
+
   return (
     <div className="p-3">
       <div className="mb-3 flex items-center justify-between">
@@ -238,8 +244,10 @@ function MonthGrid({ events, tz, now, locale, f, onSelect }: ViewProps) {
                 isPicked ? "bg-accent text-accent-fg" : isToday ? "bg-accent-soft font-bold" : "hover:bg-surface-2"
               }`}
             >
-              <span className="tabular-nums">{Number(key.slice(8))}</span>
-              <span className="mt-auto flex flex-wrap justify-center gap-0.5">
+              <span className="tabular-nums leading-none">{Number(key.slice(8))}</span>
+              {/* Kept tight under the number: with mt-auto the dots drifted
+                  toward the next row's date and read as belonging to it. */}
+              <span className="mt-1 flex flex-wrap justify-center gap-0.5">
                 {list.slice(0, 4).map((o) => (
                   <span
                     key={o.key}
@@ -251,6 +259,17 @@ function MonthGrid({ events, tz, now, locale, f, onSelect }: ViewProps) {
           );
         })}
       </div>
+
+      {legend.length > 0 && (
+        <ul className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted" aria-label={d.legend}>
+          {legend.map((c) => (
+            <li key={c} className="flex items-center gap-1.5">
+              <span className={`size-1.5 rounded-full ${CATEGORY_STYLE[c].dot}`} aria-hidden />
+              {d.categories[c]}
+            </li>
+          ))}
+        </ul>
+      )}
 
       <div className="mt-4 border-t border-border pt-3">
         <h3 className="mb-2 flex items-baseline justify-between text-sm">

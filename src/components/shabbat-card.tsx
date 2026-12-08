@@ -6,6 +6,7 @@ import { getDictionary } from "@/lib/i18n";
 import type { ShabbatWindow } from "@/lib/jewish-calendar";
 import { toWall } from "@/lib/time";
 import { makeFormatters, useNow } from "./format";
+import { CandleIcon, StarsIcon } from "./icons";
 
 type Props = { windows: ShabbatWindow[]; locale: Locale; tz: string };
 
@@ -29,21 +30,41 @@ export function ShabbatCard({ windows, locale, tz }: Props) {
       </p>
       <h2 className="mt-0.5 text-lg font-bold">{title}</h2>
       <dl className="mt-3 grid grid-cols-2 gap-3">
-        <Time label={d.candleLighting} icon="🕯️" day={f.dayLong(candles)} time={f.time(candles)} />
-        <Time label={d.havdalah} icon="✨" day={f.dayLong(havdalah)} time={f.time(havdalah)} />
+        <Time
+          label={d.candleLighting}
+          icon={<CandleIcon className="size-4 text-gold" />}
+          day={f.dayLong(candles)}
+          time={f.time(candles)}
+        />
+        <Time
+          label={d.havdalah}
+          icon={<StarsIcon className="size-4 text-accent" />}
+          day={f.dayLong(havdalah)}
+          time={f.time(havdalah)}
+        />
       </dl>
       <p className="mt-3 text-xs text-muted">
-        {d.timesFor} {SITE.zmanim.cityLabel[locale]}
+        {d.timesFor} {SITE.zmanim.cityLabel[locale]} · {d.candleOffset(SITE.zmanim.candleLightingMins)}
       </p>
     </section>
   );
 }
 
-function Time({ label, icon, day, time }: { label: string; icon: string; day: string; time: string }) {
+function Time({
+  label,
+  icon,
+  day,
+  time,
+}: {
+  label: string;
+  icon: React.ReactNode;
+  day: string;
+  time: string;
+}) {
   return (
     <div className="rounded-xl bg-surface-2/60 p-3">
-      <dt className="text-xs text-muted">
-        <span aria-hidden>{icon} </span>
+      <dt className="flex items-center gap-1.5 text-xs text-muted">
+        {icon}
         {label}
       </dt>
       <dd className="text-2xl font-bold tabular-nums">{time}</dd>
